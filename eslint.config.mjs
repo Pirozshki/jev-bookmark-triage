@@ -5,9 +5,26 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message:
+            "Do not use `as any`. For intentionally invalid SDK fixtures, cast through `unknown` via test/helpers/invalid-sdk-response.ts.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["test/helpers/invalid-sdk-response.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
+    },
+  },
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",

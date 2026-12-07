@@ -4,6 +4,7 @@ import { triageBookmark, QUESTIONS, ValidationError } from "@/lib/jev-client";
 import { MockTypeSafeClient } from "@/lib/mock-client";
 import type { Bookmark } from "@/lib/types";
 import { TypeSafeClient } from "@typesafe-ai/sdk";
+import { invalidRealSystemOneResult } from "./helpers/invalid-sdk-response";
 
 describe("jev-client", () => {
   beforeEach(() => {
@@ -52,14 +53,12 @@ describe("jev-client", () => {
       url: "https://example.com",
     };
 
-    // Enable real mode
     process.env.TYPESAFE_API_KEY = "test-key";
 
-    // Mock TypeSafeClient to return invalid category "none"
-    vi.spyOn(TypeSafeClient.prototype, "systemOne").mockResolvedValueOnce({
-      answers: {
+    vi.spyOn(TypeSafeClient.prototype, "systemOne").mockResolvedValueOnce(
+      invalidRealSystemOneResult({
         category: {
-          choice: "none", // Invalid: "none" is not a valid category
+          choice: "none",
           probabilities: { none: 1.0 },
           confidence: 1.0,
         },
@@ -76,9 +75,8 @@ describe("jev-client", () => {
           probabilities: { none: 1.0 },
           confidence: 1.0,
         },
-      },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
+      })
+    );
 
     await expect(triageBookmark(bookmark)).rejects.toThrow(ValidationError);
 
@@ -93,12 +91,10 @@ describe("jev-client", () => {
       url: "https://example.com",
     };
 
-    // Enable real mode
     process.env.TYPESAFE_API_KEY = "test-key";
 
-    // Mock TypeSafeClient to return response missing stack_fit
-    vi.spyOn(TypeSafeClient.prototype, "systemOne").mockResolvedValueOnce({
-      answers: {
+    vi.spyOn(TypeSafeClient.prototype, "systemOne").mockResolvedValueOnce(
+      invalidRealSystemOneResult({
         category: {
           choice: "demoable-new-tech",
           probabilities: { "demoable-new-tech": 1.0 },
@@ -112,10 +108,8 @@ describe("jev-client", () => {
         has_primary_source: {
           noul: 0.5,
         },
-        // stack_fit missing
-      },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
+      })
+    );
 
     await expect(triageBookmark(bookmark)).rejects.toThrow(ValidationError);
 
