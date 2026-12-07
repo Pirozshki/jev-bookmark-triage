@@ -52,7 +52,7 @@ Open [http://localhost:3000](http://localhost:3000)
 The app uses deterministic mock responses. All checks pass:
 
 ```bash
-npm run typecheck  # TypeScript validation
+npm run typecheck  # next typegen + tsc (required for LayoutProps/route helpers)
 npm run lint       # ESLint
 npm test           # Vitest unit tests
 npm run build      # Production build
