@@ -38,6 +38,14 @@ export class ValidationError extends Error {
   }
 }
 
+function parseJevAnswers(answers: unknown, message: string): JevAnswers {
+  const validationResult = RawJevResponseSchema.safeParse(answers);
+  if (!validationResult.success) {
+    throw new ValidationError(`${message}: ${validationResult.error.message}`);
+  }
+  return validationResult.data;
+}
+
 export async function triageBookmark(bookmark: Bookmark): Promise<JevAnswers> {
   const useMock = !process.env.TYPESAFE_API_KEY;
 
@@ -56,18 +64,13 @@ export async function triageBookmark(bookmark: Bookmark): Promise<JevAnswers> {
       model: MODEL,
     });
 
-    // Validate mock response through the same schema
-    const validationResult = RawJevResponseSchema.safeParse(response.answers);
-    if (!validationResult.success) {
-      throw new ValidationError(
-        `Invalid Jev response for bookmark ${bookmark.id}: ${validationResult.error.message}`
-      );
-    }
-
-    return validationResult.data;
+    return parseJevAnswers(
+      response.answers,
+      `Invalid Jev response for bookmark ${bookmark.id}`
+    );
   }
 
-  const client = new TypeSafeClient({ 
+  const client = new TypeSafeClient({
     defaultModel: MODEL,
   });
 
@@ -83,37 +86,5 @@ export async function triageBookmark(bookmark: Bookmark): Promise<JevAnswers> {
     questions: QUESTIONS,
   });
 
-  // Validate raw SDK response before mapping
-  const validationResult = RawJevResponseSchema.safeParse(response.answers);
-
-  if (!validationResult.success) {
-    throw new ValidationError(
-      `Invalid SDK response: ${validationResult.error.message}`
-    );
-  }
-
-  const validated = validationResult.data;
-
-  // Map to our internal type, carrying through the legend
-  return {
-    category: {
-      choice: validated.category.choice,
-      probabilities: validated.category.probabilities,
-      confidence: validated.category.confidence,
-    },
-    demoability: {
-      score: validated.demoability.score,
-      probabilities: validated.demoability.probabilities,
-      confidence: validated.demoability.confidence,
-      legend: validated.demoability.legend,
-    },
-    has_primary_source: {
-      noul: validated.has_primary_source.noul,
-    },
-    stack_fit: {
-      choice: validated.stack_fit.choice,
-      probabilities: validated.stack_fit.probabilities,
-      confidence: validated.stack_fit.confidence,
-    },
-  };
+  return parseJevAnswers(response.answers, "Invalid SDK response");
 }

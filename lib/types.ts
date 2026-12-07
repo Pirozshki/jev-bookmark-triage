@@ -7,8 +7,6 @@ export interface Bookmark {
 
 export type Category = "demoable-new-tech" | "how-to/opinion" | "hype/engagement-bait" | "off-topic";
 
-export type DemoabilityLevel = 0 | 1 | 2 | 3;
-
 export type StackFit = "nextjs-react" | "supabase/postgres" | "vercel/deploy" | "ai-agents/automation" | "none";
 
 export interface JevAnswers {

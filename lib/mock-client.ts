@@ -1,9 +1,44 @@
 import type { Bookmark, Category, StackFit, JevAnswers } from "./types";
 
-/**
- * Mock TypeSafe client that returns deterministic results based on heuristics.
- * This allows the app to work without a real API key for development and testing.
- */
+const CATEGORIES = [
+  "demoable-new-tech",
+  "how-to/opinion",
+  "hype/engagement-bait",
+  "off-topic",
+] as const satisfies readonly Category[];
+
+const STACK_FITS = [
+  "nextjs-react",
+  "supabase/postgres",
+  "vercel/deploy",
+  "ai-agents/automation",
+  "none",
+] as const satisfies readonly StackFit[];
+
+function finalizeChoice<T extends string>(
+  keys: readonly T[],
+  scores: Record<T, number>,
+  confidenceScale: number
+): { choice: T; probabilities: Record<T, number>; confidence: number } {
+  const total = keys.reduce((sum, key) => sum + scores[key], 0);
+  const probabilities = { ...scores };
+  let choice = keys[0]!;
+  let maxProb = -Infinity;
+  for (const key of keys) {
+    const probability = scores[key] / total;
+    probabilities[key] = probability;
+    if (probability > maxProb) {
+      maxProb = probability;
+      choice = key;
+    }
+  }
+  return {
+    choice,
+    probabilities,
+    confidence: Math.min(1, maxProb * confidenceScale),
+  };
+}
+
 export class MockTypeSafeClient {
   public callCount = 0;
   public lastCall: { state: unknown; questions: unknown; model?: string } | null = null;
@@ -109,16 +144,7 @@ export class MockTypeSafeClient {
       scores["off-topic"] += 0.6;
     }
 
-    const total = Object.values(scores).reduce((a, b) => a + b, 0);
-    const probabilities = Object.fromEntries(
-      Object.entries(scores).map(([k, v]) => [k, v / total])
-    ) as Record<Category, number>;
-
-    const maxProb = Math.max(...Object.values(probabilities));
-    const choice = Object.entries(probabilities).find(([, v]) => v === maxProb)![0] as Category;
-    const confidence = Math.min(1, maxProb * 1.5);
-
-    return { choice, probabilities, confidence };
+    return finalizeChoice(CATEGORIES, scores, 1.5);
   }
 
   private scoreDemoability(
@@ -245,15 +271,6 @@ export class MockTypeSafeClient {
       scores["ai-agents/automation"] += 0.7;
     }
 
-    const total = Object.values(scores).reduce((a, b) => a + b, 0);
-    const probabilities = Object.fromEntries(
-      Object.entries(scores).map(([k, v]) => [k, v / total])
-    ) as Record<StackFit, number>;
-
-    const maxProb = Math.max(...Object.values(probabilities));
-    const choice = Object.entries(probabilities).find(([, v]) => v === maxProb)![0] as StackFit;
-    const confidence = Math.min(1, maxProb * 1.4);
-
-    return { choice, probabilities, confidence };
+    return finalizeChoice(STACK_FITS, scores, 1.4);
   }
 }

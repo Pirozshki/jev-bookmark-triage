@@ -1,6 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { calculateRank, determineBucket, triageBookmarks } from "@/lib/triage";
+import {
+  averageConfidence,
+  calculateRank,
+  determineBucket,
+  triageBookmarks,
+} from "@/lib/triage";
+import { VALIDATION_FAILURE_ANSWERS } from "@/lib/validation";
 import type { JevAnswers, Bookmark, TriageConfig } from "@/lib/types";
+
+describe("VALIDATION_FAILURE_ANSWERS", () => {
+  it("routes to needs-review with confidence 0 and a finite rank", () => {
+    expect(averageConfidence(VALIDATION_FAILURE_ANSWERS)).toBe(0);
+    const rank = calculateRank(VALIDATION_FAILURE_ANSWERS);
+    expect(Number.isFinite(rank)).toBe(true);
+    expect(determineBucket(VALIDATION_FAILURE_ANSWERS, rank)).toBe("needs-review");
+  });
+});
 
 describe("calculateRank", () => {
   it("should calculate high rank for demoable-new-tech with high demoability", () => {
