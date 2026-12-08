@@ -1,7 +1,7 @@
-// @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { POST } from "@/app/api/triage/route";
 import { MockTypeSafeClient } from "@/lib/mock-client";
+import { invalidMockSystemOneResult } from "./helpers/invalid-sdk-response";
 
 describe("API Route: /api/triage", () => {
   beforeEach(() => {
@@ -98,15 +98,12 @@ describe("API Route: /api/triage", () => {
       },
     ];
 
-    // Mock systemOne to return an invalid response (category: "none" should fail validation)
-    vi.spyOn(MockTypeSafeClient.prototype, "systemOne").mockResolvedValueOnce({
-      answers: {
+    vi.spyOn(MockTypeSafeClient.prototype, "systemOne").mockResolvedValueOnce(
+      invalidMockSystemOneResult({
         category: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          choice: "none" as any, // Invalid: "none" is not a valid category
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          probabilities: { none: 1.0 } as any,
-          confidence: 0.8, // High confidence but invalid choice
+          choice: "none",
+          probabilities: { none: 1.0 },
+          confidence: 0.8,
         },
         demoability: {
           score: 2,
@@ -117,15 +114,12 @@ describe("API Route: /api/triage", () => {
           noul: 0.8,
         },
         stack_fit: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          choice: "none" as any,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          probabilities: { none: 1.0 } as any,
+          choice: "none",
+          probabilities: { none: 1.0 },
           confidence: 0.8,
         },
-      },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
+      })
+    );
 
     const request = new Request("http://localhost:3000/api/triage", {
       method: "POST",
