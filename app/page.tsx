@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import type { TriageResult } from "@/lib/types";
+import { averageConfidence } from "@/lib/triage";
 import bookmarksData from "@/fixtures/bookmarks.json";
 
 function BookmarkCard({ result, validationFailed }: { result: TriageResult; validationFailed?: boolean }) {
@@ -84,14 +85,7 @@ function BookmarkCard({ result, validationFailed }: { result: TriageResult; vali
           <div className="flex items-center justify-between">
             <span className="text-gray-600 dark:text-gray-300 font-medium">Avg confidence:</span>
             <span className="text-gray-900 dark:text-gray-100">
-              {(
-                ((answers.category.confidence +
-                  answers.demoability.confidence +
-                  answers.stack_fit.confidence) /
-                  3) *
-                100
-              ).toFixed(0)}
-              %
+              {(averageConfidence(answers) * 100).toFixed(0)}%
             </span>
           </div>
         </div>

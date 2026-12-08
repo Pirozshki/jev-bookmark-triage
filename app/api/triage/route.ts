@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { triageBookmark, ValidationError } from "@/lib/jev-client";
 import { triageBookmarks } from "@/lib/triage";
-import { BookmarkSchema } from "@/lib/validation";
+import { BookmarkSchema, VALIDATION_FAILURE_ANSWERS } from "@/lib/validation";
 import type { JevAnswers } from "@/lib/types";
 
 const MAX_BOOKMARKS = 50;
@@ -43,39 +43,7 @@ export async function POST(request: Request) {
         if (error instanceof ValidationError) {
           console.error(`Validation error for bookmark ${bookmark.id}:`, error.message);
           validationErrors.push(bookmark.id);
-          
-          // Route to "needs-review" by providing neutral answers that will result in low confidence
-          answersMap.set(bookmark.id, {
-            category: {
-              choice: "off-topic",
-              probabilities: {
-                "demoable-new-tech": 0.25,
-                "how-to/opinion": 0.25,
-                "hype/engagement-bait": 0.25,
-                "off-topic": 0.25,
-              },
-              confidence: 0.0,
-            },
-            demoability: {
-              score: 0,
-              probabilities: { 0: 1, 1: 0, 2: 0, 3: 0 },
-              confidence: 0.0,
-            },
-            has_primary_source: {
-              noul: 0.5,
-            },
-            stack_fit: {
-              choice: "none",
-              probabilities: {
-                "nextjs-react": 0.2,
-                "supabase/postgres": 0.2,
-                "vercel/deploy": 0.2,
-                "ai-agents/automation": 0.2,
-                "none": 0.2,
-              },
-              confidence: 0.0,
-            },
-          });
+          answersMap.set(bookmark.id, VALIDATION_FAILURE_ANSWERS);
         } else {
           throw error;
         }
@@ -84,14 +52,14 @@ export async function POST(request: Request) {
 
     const results = triageBookmarks(bookmarks, answersMap);
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       results,
-      ...(validationErrors.length > 0 && { 
+      ...(validationErrors.length > 0 && {
         warnings: {
           validation_errors: validationErrors,
-          message: "Some bookmarks had validation errors and were routed to needs-review"
-        }
-      })
+          message: "Some bookmarks had validation errors and were routed to needs-review",
+        },
+      }),
     });
   } catch (error) {
     console.error("Triage error:", error);
