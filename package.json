@@ -14,7 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke:real": "node --import tsx scripts/smoke-test.ts"
+    "smoke:real": "node --conditions=react-server --import tsx scripts/smoke-test.ts"
   },
   "dependencies": {
     "@typesafe-ai/sdk": "^0.7.0",
