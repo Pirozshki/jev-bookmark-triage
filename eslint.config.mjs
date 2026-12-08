@@ -5,9 +5,24 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  {
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Property[key.name='dangerouslyAllowBrowser']",
+          message:
+            "Do not enable dangerouslyAllowBrowser on TypeSafeClient — keep SDK calls server-only (import 'server-only') and run server tests in the Node Vitest environment.",
+        },
+        {
+          selector: "MemberExpression[property.name='dangerouslyAllowBrowser']",
+          message:
+            "Do not reference dangerouslyAllowBrowser — keep TypeSafeClient server-only.",
+        },
+      ],
+    },
+  },
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
