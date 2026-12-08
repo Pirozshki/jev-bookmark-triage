@@ -7,6 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
+      "@typescript-eslint/no-explicit-any": "error",
       "no-restricted-syntax": [
         "error",
         {
@@ -19,7 +20,18 @@ const eslintConfig = defineConfig([
           message:
             "Do not reference dangerouslyAllowBrowser — keep TypeSafeClient server-only.",
         },
+        {
+          selector: "TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message:
+            "Do not use `as any`. For intentionally invalid SDK fixtures, cast through `unknown` via test/helpers/invalid-sdk-response.ts.",
+        },
       ],
+    },
+  },
+  {
+    files: ["test/helpers/invalid-sdk-response.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
     },
   },
   globalIgnores([
